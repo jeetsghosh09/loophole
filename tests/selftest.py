@@ -4631,10 +4631,12 @@ class TestCWE(unittest.TestCase):
             "f = Net::FTP.new('h', ssl: true)\n"                       # 9 clean
             "f = Net::FTP.new('h', ssl: { verify_mode: 1 })\n"         # 10 clean
             "s = Net::SFTP.start('h', 'u')\n"                          # 11 clean
+            "f = Net::FTP.new('h', { :ssl => true })\n"               # 12 clean
+            "f = Net::FTP.new('h', :ssl => nil)\n"                    # 13 flag
         )
         findings = self._scan_source(code, ".rb")
         lines = sorted(f["line"] for f in findings if f["rule_id"] == "CLEAR001")
-        self.assertEqual(lines, [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual(lines, [1, 2, 3, 4, 5, 6, 7, 13])
 
     def test_cookie001_per_finding_cwe(self):
         """Bot review on PR #112: COOKIE001 must report CWE-614 for

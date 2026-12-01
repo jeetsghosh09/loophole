@@ -5711,14 +5711,14 @@ def rule_CLEAR001(ctx):
                r"\bfrom\s+['\"](?:ftp|telnet-client)['\"]"],
         "go": [r"\"net/textproto\".*telnet|\"github\.com/.*telnet"],
         # Ruby's stdlib clients. `require 'net/ftp'` alone is not flagged:
-        # Net::FTP also does FTPS when constructed with an `ssl:` option, so
+        # Net::FTP also does FTPS when constructed with an `ssl` option, so
         # a constructor is cleartext unless its statement (up to a `;`)
-        # passes `ssl:` with a value other than false/nil. Telnet has no
-        # secure mode.
+        # passes `ssl:` or `:ssl =>` with a value other than false/nil.
+        # Telnet has no secure mode.
         "rb": [r"\brequire\s*\(?\s*['\"]net/telnet(?:\.rb)?['\"]",
                r"\bNet::Telnet\.new\b",
                r"\bNet::FTP\.(?:new|open)\b"
-               r"(?![^;\n]*\bssl:\s*(?!(?:false|nil)\b)\S)"],
+               r"(?![^;\n]*(?:\bssl:|:ssl\s*=>)\s*(?!(?:false|nil)\b)\S)"],
     }
     return regex_rule(
         ctx, "CLEAR001", "medium",

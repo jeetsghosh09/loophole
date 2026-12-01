@@ -56,5 +56,6 @@ URI.open('https://example.com/#{feed}') # safe: single quotes, no interpolation
 require 'net/ftp' # safe: also needed for FTPS
 require 'net/sftp' # safe: SFTP runs over SSH
 ftps = Net::FTP.new("ftp.example.com", ssl: true) # safe: FTPS
+ftps2 = Net::FTP.new("ftp.example.com", { :ssl => true }) # safe: FTPS, hash-rocket key
 Net::SFTP.start("host", "user") { |sftp| sftp.download!("a", "b") } # safe: SFTP
 shell = Net::SSH.start("host", "user") # safe: SSH instead of Telnet
