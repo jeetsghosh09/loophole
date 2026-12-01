@@ -5710,6 +5710,15 @@ def rule_CLEAR001(ctx):
         "js": [r"\brequire\s*\(\s*['\"](?:ftp|telnet-client)['\"]\s*\)",
                r"\bfrom\s+['\"](?:ftp|telnet-client)['\"]"],
         "go": [r"\"net/textproto\".*telnet|\"github\.com/.*telnet"],
+        # Ruby's stdlib clients. `require 'net/ftp'` alone is not flagged:
+        # Net::FTP also does FTPS when constructed with an `ssl:` option, so
+        # a constructor is cleartext unless its statement (up to a `;`)
+        # passes `ssl:` with a value other than false/nil. Telnet has no
+        # secure mode.
+        "rb": [r"\brequire\s*\(?\s*['\"]net/telnet(?:\.rb)?['\"]",
+               r"\bNet::Telnet\.new\b",
+               r"\bNet::FTP\.(?:new|open)\b"
+               r"(?![^;\n]*\bssl:\s*(?!(?:false|nil)\b)\S)"],
     }
     return regex_rule(
         ctx, "CLEAR001", "medium",
@@ -6013,7 +6022,7 @@ RULES = [
     ("TIMEOUT001", ("py",), rule_TIMEOUT001),
     ("EXC001", ("py", "js"), rule_EXC001),
     ("ASSERT001", ("py",), rule_ASSERT001),
-    ("CLEAR001", ("js", "py", "go", "php"), rule_CLEAR001),
+    ("CLEAR001", ("js", "py", "go", "php", "rb"), rule_CLEAR001),
     ("DOCK001", ("docker",), rule_DOCK001),
     ("DOCK002", ("docker",), rule_DOCK002),
     ("DOCK003", ("docker",), rule_DOCK003),

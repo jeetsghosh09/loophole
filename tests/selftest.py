@@ -271,7 +271,7 @@ EXPECTED = {
                     "CMP001", "RAND004"},
     "v2_vuln.go": {"SSTI001", "CORS002", "CMP001", "XSS005"},
     "ruby_vuln.rb": {"CMD005", "EVAL004", "SQLI005", "DESER003", "RAND005", "CRY001", "CRY002", "MASS001",
-                     "REDIR001"},
+                     "REDIR001", "CLEAR001"},
     "ruby_vuln.erb": {"CMD005", "SQLI005", "EVAL004", "DESER003", "RAND005"},
 }
 
@@ -4615,6 +4615,26 @@ class TestCWE(unittest.TestCase):
         findings = self._scan_source(code, ".js")
         lines = sorted(f["line"] for f in findings if f["rule_id"] == "EXC001")
         self.assertEqual(lines, [1, 2, 3, 6, 7, 8, 14, 15, 16])
+
+    def test_clear001_ruby_lines(self):
+        """Bot review on PR #311: each Ruby FTP/Telnet shape is checked on
+        its own line, so one pattern breaking can't hide behind another."""
+        code = (
+            "require 'net/telnet'\n"                                   # 1 flag
+            "require 'net/telnet.rb'\n"                                # 2 flag
+            "t = Net::Telnet.new('Host' => 'h')\n"                     # 3 flag
+            "f = Net::FTP.new('h')\n"                                  # 4 flag
+            "Net::FTP.open('h') { |c| c.login }\n"                     # 5 flag
+            "f = Net::FTP.new('h', ssl: false)\n"                      # 6 flag
+            "a = Net::FTP.new('h'); b = Net::FTP.new('i', ssl: true)\n"  # 7 flag
+            "require 'net/ftp'\n"                                      # 8 clean
+            "f = Net::FTP.new('h', ssl: true)\n"                       # 9 clean
+            "f = Net::FTP.new('h', ssl: { verify_mode: 1 })\n"         # 10 clean
+            "s = Net::SFTP.start('h', 'u')\n"                          # 11 clean
+        )
+        findings = self._scan_source(code, ".rb")
+        lines = sorted(f["line"] for f in findings if f["rule_id"] == "CLEAR001")
+        self.assertEqual(lines, [1, 2, 3, 4, 5, 6, 7])
 
     def test_cookie001_per_finding_cwe(self):
         """Bot review on PR #112: COOKIE001 must report CWE-614 for

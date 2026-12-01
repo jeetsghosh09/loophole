@@ -106,7 +106,7 @@ above it, `2` usage/environment errors (missing path, bad git ref).
 | TIMEOUT001 | CWE-400 | py |
 | EXC001 | CWE-703 | py,js |
 | ASSERT001 | CWE-617 | py |
-| CLEAR001 | CWE-319 | js,py,go,php |
+| CLEAR001 | CWE-319 | js,py,go,php,rb |
 | DOCK001 | CWE-250 | docker |
 | DOCK002 | CWE-829 | docker |
 | DOCK003 | CWE-798 | docker |

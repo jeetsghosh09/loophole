@@ -69,3 +69,9 @@ back = params[:back] # tainted
 redirect_to back, notice: "Welcome back" # REDIR001 (tainted var)
 redirect_to "/users/#{params[:id]}" # REDIR001 (interpolation)
 redirect_to root_path # safe: fixed route helper
+
+require 'net/telnet' # CLEAR001 (Telnet has no encrypted mode)
+ftp = Net::FTP.new("ftp.example.com") # CLEAR001 (cleartext FTP)
+Net::FTP.open("ftp.example.com") { |f| f.login } # CLEAR001 (block form)
+plain = Net::FTP.new("ftp.example.com", ssl: false) # CLEAR001 (ssl: false is cleartext)
+session = Net::Telnet.new("Host" => "10.0.0.5") # CLEAR001
